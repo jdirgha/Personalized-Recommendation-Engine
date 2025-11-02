@@ -1,0 +1,90 @@
+# RecSys-BERT-ALS Configuration
+
+seed: 42
+
+paths:
+  raw_dir: data/raw
+  processed_dir: data/processed
+  models_dir: data/models
+  
+  # Specific files
+  interactions_raw: data/raw/interactions.csv
+  items_raw: data/raw/items.csv
+  
+  interactions_train: data/processed/interactions_train.parquet
+  interactions_val: data/processed/interactions_val.parquet
+  interactions_test: data/processed/interactions_test.parquet
+  
+  items_processed: data/processed/items.parquet
+  user2idx: data/processed/user2idx.csv
+  item2idx: data/processed/item2idx.csv
+  
+  als_model: data/models/als
+  item_embeddings: data/processed/item_emb.npz
+  user_embeddings: data/processed/user_emb.npz
+  
+  hybrid_recs: data/processed/hybrid_recs.parquet
+  metrics_report: data/processed/metrics_report.md
+
+spark:
+  master: "local[*]"
+  driver_memory: "4g"
+  executor_memory: "4g"
+  app_name: "recsys-bert-als"
+  log_level: "WARN"
+
+data:
+  min_user_interactions: 5
+  min_item_interactions: 5
+  test_holdout_per_user: 1
+  val_holdout_per_user: 1
+  
+  # Synthetic generation params
+  synthetic:
+    n_users: 5000
+    n_items: 2000
+    n_interactions: 200000
+    categories: ["Electronics", "Books", "Clothing", "Home", "Sports", "Toys", "Food", "Health"]
+
+als:
+  implicit: true
+  rank: 64
+  reg_param: 0.05
+  alpha_implicit: 40.0
+  max_iter: 15
+  nonnegative: true
+  cold_start_strategy: "drop"
+  
+bert:
+  model_name: "bert-base-uncased"
+  # Alternative for speed: "sentence-transformers/all-MiniLM-L6-v2"
+  max_length: 128
+  batch_size: 32
+  pooling: "mean"  # mean, cls, or max
+  
+  # User profile settings
+  user_profile:
+    use_recency_decay: false
+    recency_lambda: 0.001  # exp(-lambda * days_ago)
+    
+hybrid:
+  alpha: 0.6  # 0.0 = content-only, 1.0 = ALS-only
+  candidate_top_m: 500
+  top_k: 20
+  normalization: "minmax"  # minmax or zscore
+  exclude_seen: true
+  
+evaluation:
+  ks: [10, 20, 50]
+  
+api:
+  host: "0.0.0.0"
+  port: 8000
+  reload: true
+  cache_size: 1000
+  
+demo:
+  default_user: "user_0"
+  default_k: 20
+  default_strategy: "hybrid"
+
